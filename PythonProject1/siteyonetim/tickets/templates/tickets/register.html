@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sisteme Kayıt Ol</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light container mt-5" style="max-width: 500px;">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h4>🔐 Site Sakini Kaydı</h4>
+        </div>
+        <div class="card-body">
+            <form method="POST">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label>Kullanıcı Adı (Giriş için)</label>
+                    <input type="text" name="username" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label>Şifre</label>
+                    <input type="password" name="password" class="form-control" required>
+                </div>
+                <hr>
+                <div class="mb-3">
+                    <label>Ad Soyad</label>
+                    <input type="text" name="fullname" class="form-control" required>
+                </div>
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <label>Blok</label>
+                        <select name="block" class="form-select">
+                            <option>A Blok</option>
+                            <option>B Blok</option>
+                            <option>C Blok</option>
+                        </select>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <label>Daire No</label>
+                        <input type="number" name="apartment" class="form-control" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-success w-100">Kayıt Ol ve Giriş Yap</button>
+            </form>
+            <div class="mt-4 text-center">
+                <p class="mb-2">Zaten hesabınız var mı?</p>
+                <a href="{% url 'login' %}" class="btn btn-outline-success w-100 mb-3">Site Sakini Girişi</a>
+                <hr>
+                <small class="text-muted">Yönetici misiniz?</small><br>
+                <a href="{% url 'login' %}" class="text-decoration-none fw-bold">Yönetici Olarak Giriş Yap</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

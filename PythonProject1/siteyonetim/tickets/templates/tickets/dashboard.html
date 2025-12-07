@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yönetici Paneli</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-light container mt-5 mb-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>📊 Site Analiz Paneli</h2>
+        <a href="{% url 'ticket_list' %}" class="btn btn-outline-primary">Listeye Dön</a>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-center text-white bg-primary mb-3">
+                <div class="card-body">
+                    <h3 class="display-4">{{ total }}</h3>
+                    <p class="card-text">Toplam Talep</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center text-white bg-success mb-3">
+                <div class="card-body">
+                    <h3 class="display-4">{{ resolved }}</h3>
+                    <p class="card-text">Çözülen</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center text-white bg-danger mb-3">
+                <div class="card-body">
+                    <h3 class="display-4">{{ pending }}</h3>
+                    <p class="card-text">Bekleyen / İşlemde</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header">Talep Durum Dağılımı</div>
+                <div class="card-body">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header">Kategori Analizi</div>
+                <div class="card-body">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-dark text-white">
+                    🏢 Blok Bazlı Şikayet Yoğunluğu
+                </div>
+                <div class="card-body">
+                    <canvas id="blockChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Python'dan gelen verileri alıyoruz
+        // safe filtresi verinin bozulmadan JS'e geçmesini sağlar
+        const statusLabels = {{ status_labels|safe }};
+        const statusData = {{ status_counts|safe }};
+
+        const catLabels = {{ cat_labels|safe }};
+        const catData = {{ cat_counts|safe }};
+
+        const blockLabels = {{ block_labels|safe }};
+        const blockData = {{ block_counts|safe }};
+
+        // 1. Durum Grafiği (Pasta)
+        new Chart(document.getElementById('statusChart'), {
+            type: 'doughnut',
+            data: {
+                labels: statusLabels,
+                datasets: [{
+                    data: statusData,
+                    backgroundColor: ['#dc3545', '#ffc107', '#198754', '#6c757d'],
+                }]
+            }
+        });
+
+        // 2. Kategori Grafiği (Bar)
+        new Chart(document.getElementById('categoryChart'), {
+            type: 'bar',
+            data: {
+                labels: catLabels,
+                datasets: [{
+                    label: 'Talep Sayısı',
+                    data: catData,
+                    backgroundColor: '#0d6efd'
+                }]
+            },
+            options: {
+                scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+            }
+        });
+
+        // 3. Blok Grafiği (Çizgi/Alan)
+        new Chart(document.getElementById('blockChart'), {
+            type: 'line',
+            data: {
+                labels: blockLabels,
+                datasets: [{
+                    label: 'Şikayet Yoğunluğu',
+                    data: blockData,
+                    borderColor: '#dc3545',
+                    backgroundColor: 'rgba(220, 53, 69, 0.2)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+            }
+        });
+    </script>
+</body>
+</html>

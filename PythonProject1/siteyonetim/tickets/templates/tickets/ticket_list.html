@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Site Yönetim Sistemi</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="container mt-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>📂 Şikayet ve Talep Listesi</h2>
+        <div>
+            {% if user.is_superuser %}
+                <a href="{% url 'dashboard' %}" class="btn btn-warning me-2">📊 Analiz Paneli</a>
+            {% endif %}
+
+            <a href="{% url 'create_ticket' %}" class="btn btn-primary">+ Yeni Talep Oluştur</a>
+
+            <a href="{% url 'logout' %}" class="btn btn-outline-danger ms-2">Çıkış Yap</a>
+        </div>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-body p-0">
+            <table class="table table-hover table-striped mb-0 align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Kullanıcı / Konum</th>
+                        <th>Kategori</th>
+                        <th>Sorun</th>
+                        <th>Durum</th>
+                        <th>Tarih</th>
+                        <th style="width: 120px;">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ticket in tickets %}
+                    <tr>
+                        <td>
+                            {% if ticket.owner.profile %}
+                                <div class="fw-bold text-primary">{{ ticket.owner.profile.full_name }}</div>
+                                <div class="small text-muted">
+                                    {{ ticket.owner.profile.block_no }} / D:{{ ticket.owner.profile.apartment_no }}
+                                </div>
+                            {% else %}
+                                <span class="text-danger">Yönetici/Profilsiz</span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ ticket.get_category_display }}</td>
+                        <td>{{ ticket.description|truncatewords:5 }}</td>
+                        <td>
+                            <span class="badge {% if ticket.status == 'Yeni' %}bg-danger{% elif ticket.status == 'Islemde' %}bg-warning text-dark{% else %}bg-success{% endif %}">
+                                {{ ticket.get_status_display }}
+                            </span>
+                        </td>
+                        <td>{{ ticket.created_at|date:"d M H:i" }}</td>
+
+                        <td>
+                            {% if user.is_superuser %}
+                                <a href="{% url 'ticket_detail' ticket.id %}" class="btn btn-sm btn-primary">🛠️ Yönet</a>
+                            {% else %}
+                                <a href="{% url 'ticket_detail' ticket.id %}" class="btn btn-sm btn-secondary">👁️ Detay</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">Henüz kayıt yok.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</body>
+</html>

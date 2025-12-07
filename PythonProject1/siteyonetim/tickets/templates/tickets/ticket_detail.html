@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Talep Detayı</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="container mt-5 mb-5">
+
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">Talep #{{ ticket.id }} - {{ ticket.get_category_display }}</h4>
+            <a href="{% url 'ticket_list' %}" class="btn btn-light btn-sm text-primary">Listeye Dön</a>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row mb-4">
+                <div class="col-md-8">
+                    <label class="text-muted small">SORUN AÇIKLAMASI</label>
+                    <div class="p-3 bg-light border rounded fs-5">
+                        {{ ticket.description }}
+                    </div>
+                </div>
+                <div class="col-md-4">
+                     <label class="text-muted small">BİLGİLER</label>
+                     <ul class="list-group">
+                         <li class="list-group-item d-flex justify-content-between align-items-center">
+                            Durum:
+                            <span class="badge bg-dark">{{ ticket.get_status_display }}</span>
+                         </li>
+                         <li class="list-group-item">
+                            <small class="text-muted">Tarih:</small> {{ ticket.created_at|date:"d M Y" }}
+                         </li>
+                         {% if ticket.solution_note %}
+                         <li class="list-group-item bg-success-subtle">
+                            <small class="text-success fw-bold">Yönetim Notu:</small><br>
+                            {{ ticket.solution_note }}
+                         </li>
+                         {% endif %}
+                     </ul>
+                </div>
+            </div>
+
+            {% if ticket.photo %}
+            <div class="mb-4 text-center">
+                <img src="{{ ticket.photo.url }}" class="img-fluid rounded shadow-sm" style="max-height: 300px;">
+            </div>
+            {% endif %}
+
+            <hr>
+
+            {% if user.is_superuser %}
+            <div class="p-4 rounded border border-2 border-warning bg-warning-subtle">
+                <h4 class="mb-3 text-dark">⚡ Yönetici İşlem Paneli</h4>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-bold">Durum Değiştir:</label>
+                            <select name="status" class="form-select">
+                                <option value="Yeni" {% if ticket.status == 'Yeni' %}selected{% endif %}>Yeni</option>
+                                <option value="Islemde" {% if ticket.status == 'Islemde' %}selected{% endif %}>İşlemde</option>
+                                <option value="Cozuldu" {% if ticket.status == 'Cozuldu' %}selected{% endif %}>✅ Çözüldü</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-8 mb-3">
+                            <label class="form-label fw-bold">Çözüm Notu:</label>
+                            <input type="text" name="note" class="form-control"
+                                   value="{{ ticket.solution_note|default:"" }}"
+                                   placeholder="Yapılan işlemi yazınız...">
+                        </div>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success">💾 Güncelle ve Kaydet</button>
+                    </div>
+                </form>
+            </div>
+            {% endif %}
+            </div>
+    </div>
+
+</body>
+</html>
